@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>VoxStrike Arena - Voxel FPS Deathmatch | Pipygames</title>
+
+<!-- Open Graph -->
+<meta property="og:title" content="VoxStrike Arena - Voxel FPS Deathmatch">
+<meta property="og:description" content="Fast-paced voxel arena shooter. Battle bots in 50 missions across 4 arenas. Grab your rifle, hit the goal, become the champion!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pipygames.com/game/voxstrike-arena">
+<meta property="og:image" content="https://pipygames.com/game/voxstrike-arena/assets/images/og-cover.jpg">
+<meta property="og:site_name" content="Pipygames">
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VoxStrike Arena - Voxel FPS Deathmatch">
+<meta name="twitter:description" content="Fast-paced voxel arena shooter. 50 missions, 4 arenas, pure FPS action!">
+<meta name="twitter:image" content="https://pipygames.com/game/voxstrike-arena/assets/images/og-cover.jpg">
+<link rel="icon" href="assets/images/favicon.png">
+
+<!-- 配置（全局脚本，集中可改） -->
+<script src="config/game.config.js"></script>
+<script src="config/levels.js"></script>
+<script src="config/locales.js"></script>
+<script src="config/domains.config.js"></script>
+<script src="config/ads.config.js"></script>
+
+<!-- 样式 -->
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 游戏画布 -->
+<canvas id="game-canvas"></canvas>
+
+<!-- ============ 战斗 HUD ============ -->
+<div id="hud" class="hidden">
+  <!-- 顶部：计时 / 击杀目标 -->
+  <div class="hud-top">
+    <div class="hud-pill" id="hud-kills-pill"><span class="ico">&#9876;</span><b id="hud-kills">0</b><span id="hud-goal">/ 20</span></div>
+    <div class="hud-pill big" id="hud-timer-pill"><b id="hud-timer">4:00</b></div>
+    <div class="hud-pill" id="hud-goal-pill"><span data-i18n="goal">GOAL</span></div>
+  </div>
+  <!-- 左下：血条 -->
+  <div class="hud-bottom-left">
+    <div class="hp-wrap">
+      <div class="hp-frame">
+        <div id="hp-fill" class="hp-fill"></div>
+      </div>
+      <div id="hp-text" class="hp-text">100</div>
+      <div class="hp-label" data-i18n="hp">HP</div>
+    </div>
+  </div>
+  <!-- 右下：弹药 -->
+  <div class="hud-bottom-right">
+    <div class="ammo-wrap">
+      <div id="ammo-slots" class="ammo-slots"></div>
+      <div class="ammo-line"><b id="ammo-mag">30</b><span id="ammo-name">VECTOR-7 AR</span></div>
+    </div>
+  </div>
+  <!-- 准星 -->
+  <div id="crosshair" class="crosshair">
+    <span class="ch-dot"></span>
+    <span class="ch-line t"></span><span class="ch-line b"></span>
+    <span class="ch-line l"></span><span class="ch-line r"></span>
+  </div>
+  <!-- 命中标记 -->
+  <div id="hitmarker" class="hitmarker"><i></i><i></i><i></i><i></i></div>
+  <!-- 受击红晕 -->
+  <div id="dmg-vignette" class="dmg-vignette"></div>
+  <!-- 击杀播报 -->
+  <div id="kill-feed" class="kill-feed"></div>
+  <!-- 连杀横幅 -->
+  <div id="streak-banner" class="streak-banner hidden"></div>
+  <!-- 死亡遮罩 -->
+  <div id="respawn-overlay" class="respawn-overlay hidden">
+    <div class="ro-title" data-i18n="youDied">YOU WERE ELIMINATED</div>
+    <div class="ro-by" id="killed-by"></div>
+    <div class="ro-count"><span data-i18n="respawnIn">RESPAWN IN</span> <b id="respawn-num">3s</b></div>
+  </div>
+  <!-- 计分板 -->
+  <div id="scoreboard" class="scoreboard hidden">
+    <div class="sb-title" data-i18n="scoreboard">SCOREBOARD</div>
+    <div class="sb-head"><span>#</span><span data-i18n="scoreboard">PLAYER</span><span>K</span><span>D</span></div>
+    <div id="sb-body"></div>
+  </div>
+</div>
+
+<!-- ============ 开屏 ============ -->
+<div id="splash" class="screen">
+  <div class="splash-inner">
+    <div class="splash-brand">pipygames<span>.com</span></div>
+    <canvas id="splash-canvas" width="560" height="300"></canvas>
+    <div class="splash-tagline" data-i18n="splash_tagline">Pipygames presents</div>
+    <div class="splash-hint" data-i18n="splash_hint">Deploying to arena...</div>
+  </div>
+</div>
+
+<!-- ============ 主菜单 ============ -->
+<div id="menu" class="screen hidden">
+  <div class="menu-bg"></div>
+  <div class="menu-layout">
+    <div class="menu-left">
+      <div class="menu-logo">
+        <span class="logo-vox">VOX</span><span class="logo-strike">STRIKE</span>
+        <span class="logo-arena">ARENA</span>
+      </div>
+      <div class="menu-stars" id="menu-stars">★ 0</div>
+      <button id="btn-play" class="btn btn-primary btn-xl"><span data-i18n="missions">MISSIONS</span> &#9654;</button>
+      <button id="btn-howto" class="btn btn-secondary btn-lg" data-i18n="howto">HOW TO PLAY</button>
+      <button id="btn-share" class="btn btn-share btn-lg" data-i18n="share">SHARE &#128640;</button>
+      <button id="menu-reset" class="btn btn-ghost btn-sm" data-i18n="resetSave">Reset progress</button>
+      <div class="menu-hint hidden" id="menu-hint" data-i18n="desktopOnlyHint">Best played on desktop with mouse &amp; keyboard</div>
+    </div>
+    <div class="menu-right">
+      <canvas id="menu-preview"></canvas>
+      <div class="preview-floor"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 任务选择 ============ -->
+<div id="missions" class="modal hidden">
+  <div class="modal-panel missions-panel">
+    <div class="modal-head">
+      <h2 data-i18n="selectMission">SELECT MISSION</h2>
+      <span class="missions-stars" id="missions-stars">★ 0</span>
+      <button id="missions-back" class="btn btn-ghost btn-sm" data-i18n="back">BACK</button>
+    </div>
+    <div class="missions-scroll">
+      <div id="missions-grid" class="missions-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 玩法说明 ============ -->
+<div id="howto" class="modal hidden">
+  <div class="modal-panel howto-panel">
+    <div class="modal-head">
+      <h2 data-i18n="howto">HOW TO PLAY</h2>
+      <button id="howto-close" class="btn btn-ghost btn-sm" data-i18n="back">BACK</button>
+    </div>
+    <div class="howto-body">
+      <div class="howto-row"><span class="key-cap">W</span><span class="key-cap">A</span><span class="key-cap">S</span><span class="key-cap">D</span><span class="howto-txt" data-i18n="tut1Desc"></span></div>
+      <div class="howto-row"><span class="key-cap wide">LMB</span><span class="key-cap wide">MOUSE</span><span class="howto-txt" data-i18n="tut2Desc"></span></div>
+      <div class="howto-row"><span class="key-cap wide">SPACE</span><span class="howto-txt" data-i18n="tut3Desc"></span></div>
+      <div class="howto-row"><span class="key-cap">1</span><span class="key-cap">2</span><span class="key-cap wide">R</span><span class="howto-txt" data-i18n="tut4Desc"></span></div>
+      <div class="howto-row"><span class="key-cap wide">TAB</span><span class="key-cap wide">ESC</span><span class="howto-txt" data-i18n="pressEsc"></span></div>
+      <div class="howto-goal" data-i18n="tut5Desc"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 分享 ============ -->
+<div id="share" class="modal hidden">
+  <div class="modal-panel share-panel">
+    <div class="modal-head">
+      <h2 data-i18n="shareTitle">SHARE &amp; CHALLENGE</h2>
+      <button id="share-back" class="btn btn-ghost btn-sm" data-i18n="back">BACK</button>
+    </div>
+    <div id="share-step1" class="share-step">
+      <label class="share-label" data-i18n="shareNickname" for="share-nick">Your nickname</label>
+      <input id="share-nick" class="share-input" maxlength="16" data-i18n-ph="shareNickname" placeholder="Your nickname">
+      <button id="share-go" class="btn btn-primary btn-lg" data-i18n="share">SHARE &#128640;</button>
+    </div>
+    <div id="share-step2" class="share-step hidden">
+      <div id="share-platforms" class="share-grid"></div>
+      <button id="share-copy" class="btn btn-secondary btn-sm">&#128279; pipygames.com</button>
+      <div id="share-tip" class="share-tip"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 暂停 ============ -->
+<div id="pause" class="modal hidden">
+  <div class="modal-panel pause-panel">
+    <h2 class="pause-title" data-i18n="paused">PAUSED</h2>
+    <button id="btn-resume" class="btn btn-primary btn-lg" data-i18n="resumeGame">RESUME</button>
+    <button id="btn-quit" class="btn btn-ghost btn-lg" data-i18n="quitMatch">QUIT</button>
+  </div>
+</div>
+
+<!-- ============ 结算 ============ -->
+<div id="result" class="modal hidden">
+  <div class="modal-panel result-panel">
+    <div id="result-title" class="result-title win">VICTORY!</div>
+    <div id="result-sub" class="result-sub"></div>
+    <div id="result-stars" class="result-stars"></div>
+    <div class="result-stats">
+      <div class="rs-item"><b id="r-kills">0</b><span data-i18n="kills">KILLS</span></div>
+      <div class="rs-item"><b id="r-deaths">0</b><span data-i18n="killedBy">DEATHS</span></div>
+      <div class="rs-item"><b id="r-acc">0%</b><span data-i18n="accuracy">Accuracy</span></div>
+      <div class="rs-item"><b id="r-hs">0</b><span data-i18n="headshots">Headshots</span></div>
+      <div class="rs-item"><b id="r-streak">0</b><span data-i18n="bestStreak">Best streak</span></div>
+      <div class="rs-item score"><b id="r-score">0</b><span data-i18n="yourScore">YOUR SCORE</span></div>
+    </div>
+    <div id="result-btns" class="result-btns"></div>
+  </div>
+</div>
+
+<!-- 域名锁遮罩由 domain-guard 动态注入 -->
+
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js" } }
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

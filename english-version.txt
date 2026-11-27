@@ -1,0 +1,25 @@
+VoxStrike Arena — Game Info (English)
+=====================================
+
+Title:
+VoxStrike Arena — Voxel FPS Deathmatch
+
+Category:
+Casual (Shooter · First-Person Shooter · Action · 3D · Single-player · Browser · Free)
+
+TAGS:
+Casual, Shooter, First-Person Shooter, FPS, Action, 3D, Voxel, Single-player, Level-based, High Score, Browser Game, HTML5, Free-to-Play, No Download, Desktop, Mouse and Keyboard
+
+Short Description:
+VoxStrike Arena is a fast-paced voxel first-person shooter. Jump into container-packed arenas and battle a squad of AI soldiers across 50 missions. Pick your loadout — assault rifle, SMG, shotgun, sniper or pistol — sprint, slide and strafe through cover, land headshots for double damage, and hit the kill goal before the timer runs out. Every mission you clear unlocks the next and earns up to three stars. Free in your browser.
+
+How to Play:
+This is a voxel FPS built for short, loud runs. You spawn in a container-packed arena against a squad of AI soldiers, and the goal for each mission is simple: reach the kill target before the timer runs out. Clear the mission, and the next one unlocks with a harder kill count and a tighter clock. Fifty missions in all.
+
+Movement is the skill. WASD to move, hold Shift to sprint, Ctrl or C to crouch, Space to hop onto crates and containers for high ground. The arenas are stacked with cover — stacked shipping containers, low walls, doorways — so the run is about holding angles, pre-firing corners, and rotating before the AI squad collapses on your position.
+
+Five weapons, five jobs. Pick your loadout before the mission and swap between them mid-run with 1 / 2 or the mouse wheel. The assault rifle is the all-rounder. The SMG wins close corners. The shotgun deletes anything in your face. The sniper rewards a held angle with a full-scope right-click. The pistol is the reliable backup when the mag runs dry. R to reload; right-click to aim down sights.
+
+Combat rules stay readable. Aim with the mouse, fire with the left button. Headshots deal double damage — that's the whole skill shortcut, and it's why landing one clean headshot beats three body shots. HP regenerates after a few seconds out of fire, so a bad push doesn't end the run, it just means tucking behind a container for a beat. Hold Tab to pull up the live scoreboard and see how far you are from the kill goal.
+
+Ranking per mission is three stars. Kill the target with time on the clock and no damage taken for the cleanest run, and you bank the full three; a messier clear still clears the level but drops a star. The art is blocky voxel — sharp edges, bright saturated containers, readable silhouettes — so targets pop against cover. Mouse and keyboard only, desktop browser, no install, no login. Pick your loadout. Hit the kill goal.
